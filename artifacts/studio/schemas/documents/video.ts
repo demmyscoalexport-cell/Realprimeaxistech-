@@ -40,7 +40,8 @@ export const video = defineType({
       name: "videoUrl",
       title: "Video URL",
       type: "url",
-      description: "Direct MP4 URL or YouTube / Vimeo embed URL. Switch to Mux later for HLS streaming.",
+      description:
+        "Direct MP4 URL or YouTube / Vimeo embed URL. Switch to Mux later for HLS streaming.",
     }),
     defineField({
       name: "duration",
