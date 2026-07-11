@@ -30,6 +30,13 @@ export const newsletterSubscriber = defineType({
       initialValue: "site",
     }),
   ],
+  orderings: [
+    {
+      title: "Newest first",
+      name: "createdAtDesc",
+      by: [{ field: "createdAt", direction: "desc" }],
+    },
+  ],
   preview: {
     select: {
       title: "email",

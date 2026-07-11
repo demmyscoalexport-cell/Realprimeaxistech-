@@ -63,6 +63,13 @@ export const category = defineType({
       ],
     }),
   ],
+  orderings: [
+    {
+      title: "Display order",
+      name: "orderAsc",
+      by: [{ field: "order", direction: "asc" }],
+    },
+  ],
   preview: {
     select: { title: "name", subtitle: "description" },
   },

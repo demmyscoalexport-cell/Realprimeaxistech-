@@ -1,19 +1,5 @@
-import { category } from "./category";
-import { author } from "./author";
-import { article } from "./article";
-import { review } from "./review";
-import { video } from "./video";
-import { newsletter } from "./newsletter";
-import { newsletterSubscriber } from "./newsletterSubscriber";
-import { blockContent } from "./blockContent";
+import { documentTypes } from "./documents";
+import { objectTypes } from "./objects";
 
-export const schemaTypes = [
-  blockContent,
-  category,
-  author,
-  article,
-  review,
-  video,
-  newsletter,
-  newsletterSubscriber,
-];
+/** Sanity schema registry for PrimeAxis Tech newsroom. */
+export const schemaTypes = [...objectTypes, ...documentTypes];

@@ -20,6 +20,13 @@ export const newsletter = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: "tagline",
+      title: "Tagline",
+      type: "string",
+      description: "Short line shown on newsletter cards. Falls back to description.",
+      validation: (r) => r.max(140),
+    }),
+    defineField({
       name: "frequency",
       title: "Frequency",
       type: "string",
@@ -51,7 +58,8 @@ export const newsletter = defineType({
       name: "subscriberCount",
       title: "Subscriber count (display)",
       type: "number",
-      description: "Shown on newsletter cards. Update from your real provider periodically.",
+      description:
+        "Shown on newsletter cards. Update from your real provider periodically.",
       initialValue: 0,
     }),
   ],
