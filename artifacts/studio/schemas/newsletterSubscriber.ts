@@ -36,4 +36,11 @@ export const newsletterSubscriber = defineType({
       subtitle: "newsletterSlug",
     },
   },
+  orderings: [
+    {
+      title: "Newest first",
+      name: "createdAtDesc",
+      by: [{ field: "createdAt", direction: "desc" }],
+    },
+  ],
 });

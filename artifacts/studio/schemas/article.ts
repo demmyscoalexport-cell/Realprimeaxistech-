@@ -1,20 +1,34 @@
 import { defineField, defineType } from "sanity";
+import {
+  affiliateLinkMember,
+  podcastPlatformMember,
+} from "./objects";
 
 export const article = defineType({
   name: "article",
   title: "Article",
   type: "document",
+  groups: [
+    { name: "content", title: "Content", default: true },
+    { name: "media", title: "Media" },
+    { name: "taxonomy", title: "Taxonomy" },
+    { name: "podcast", title: "Podcast" },
+    { name: "commerce", title: "Commerce" },
+    { name: "flags", title: "Flags" },
+  ],
   fields: [
     defineField({
       name: "title",
       title: "Title",
       type: "string",
+      group: "content",
       validation: (r) => r.required().max(140),
     }),
     defineField({
       name: "slug",
       title: "Slug",
       type: "slug",
+      group: "content",
       options: { source: "title", maxLength: 96 },
       validation: (r) => r.required(),
     }),
@@ -23,6 +37,7 @@ export const article = defineType({
       title: "Subtitle / Dek",
       type: "text",
       rows: 2,
+      group: "content",
       validation: (r) => r.max(220),
     }),
     defineField({
@@ -30,13 +45,55 @@ export const article = defineType({
       title: "Excerpt",
       type: "text",
       rows: 3,
+      group: "content",
       description: "Shown on cards and in social shares (~160 chars).",
       validation: (r) => r.required().max(280),
+    }),
+    defineField({
+      name: "body",
+      title: "Body",
+      type: "blockContent",
+      group: "content",
+    }),
+    defineField({
+      name: "keyTakeaways",
+      title: "Key takeaways",
+      type: "array",
+      of: [{ type: "string" }],
+      group: "content",
+      description: "3–5 short bullets shown in the sidebar summary.",
+      validation: (r) => r.max(6),
+    }),
+    defineField({
+      name: "aiSummary",
+      title: "AI summary",
+      type: "text",
+      rows: 4,
+      group: "content",
+      description:
+        "1–2 paragraph summary shown in the AI panel. Can be auto-generated.",
+    }),
+    defineField({
+      name: "publishedAt",
+      title: "Publish date",
+      type: "datetime",
+      group: "content",
+      initialValue: () => new Date().toISOString(),
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "readingMinutes",
+      title: "Reading time (minutes)",
+      type: "number",
+      group: "content",
+      validation: (r) => r.required().min(1).max(120),
+      initialValue: 5,
     }),
     defineField({
       name: "heroImage",
       title: "Hero image",
       type: "image",
+      group: "media",
       options: { hotspot: true },
       fields: [
         { name: "alt", type: "string", title: "Alt text" },
@@ -47,6 +104,7 @@ export const article = defineType({
       name: "heroImageUrl",
       title: "Hero image URL (fallback)",
       type: "string",
+      group: "media",
       description:
         "Optional. Used only when no Hero image is uploaded above. Useful for seeded/imported content.",
     }),
@@ -54,6 +112,7 @@ export const article = defineType({
       name: "category",
       title: "Category",
       type: "reference",
+      group: "taxonomy",
       to: [{ type: "category" }],
       validation: (r) => r.required(),
     }),
@@ -61,27 +120,15 @@ export const article = defineType({
       name: "author",
       title: "Author",
       type: "reference",
+      group: "taxonomy",
       to: [{ type: "author" }],
       validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "publishedAt",
-      title: "Publish date",
-      type: "datetime",
-      initialValue: () => new Date().toISOString(),
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "readingMinutes",
-      title: "Reading time (minutes)",
-      type: "number",
-      validation: (r) => r.required().min(1).max(120),
-      initialValue: 5,
     }),
     defineField({
       name: "subcategorySlug",
       title: "Subcategory",
       type: "string",
+      group: "taxonomy",
       description:
         "Slug of one of the parent category's subcategories (e.g. 'llms').",
     }),
@@ -90,12 +137,14 @@ export const article = defineType({
       title: "Tags",
       type: "array",
       of: [{ type: "string" }],
+      group: "taxonomy",
       options: { layout: "tags" },
     }),
     defineField({
       name: "podcastAudioUrl",
       title: "Podcast audio URL",
       type: "url",
+      group: "podcast",
       description:
         "Hosted MP3 generated from this article. Used by the site player and podcast RSS feed.",
     }),
@@ -103,18 +152,21 @@ export const article = defineType({
       name: "podcastDurationSeconds",
       title: "Podcast duration (seconds)",
       type: "number",
+      group: "podcast",
       validation: (r) => r.min(0),
     }),
     defineField({
       name: "podcastAudioBytes",
       title: "Podcast audio size (bytes)",
       type: "number",
+      group: "podcast",
       validation: (r) => r.min(0),
     }),
     defineField({
       name: "podcastGeneratedAt",
       title: "Podcast generated at",
       type: "datetime",
+      group: "podcast",
       description: "Timestamp of the latest ElevenLabs podcast generation.",
     }),
     defineField({
@@ -122,6 +174,7 @@ export const article = defineType({
       title: "Podcast script",
       type: "text",
       rows: 8,
+      group: "podcast",
       description:
         "Narration script sent to ElevenLabs. Regeneration can overwrite this field.",
     }),
@@ -129,114 +182,38 @@ export const article = defineType({
       name: "podcastPlatforms",
       title: "Podcast platform links",
       type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            defineField({
-              name: "platform",
-              title: "Platform",
-              type: "string",
-              options: {
-                list: [
-                  { title: "RSS", value: "rss" },
-                  { title: "Spotify", value: "spotify" },
-                  { title: "Apple Podcasts", value: "apple" },
-                  { title: "YouTube", value: "youtube" },
-                  { title: "Other", value: "other" },
-                ],
-              },
-              validation: (r) => r.required(),
-            }),
-            defineField({
-              name: "url",
-              title: "URL",
-              type: "url",
-              validation: (r) => r.required(),
-            }),
-          ],
-        },
-      ],
+      group: "podcast",
+      of: [podcastPlatformMember],
     }),
     defineField({
       name: "affiliateLinks",
       title: "Affiliate buy links",
       type: "array",
+      group: "commerce",
       description:
         "Optional retailer links for buying guides. Shown as buy buttons in the article sidebar.",
-      of: [
-        {
-          type: "object",
-          fields: [
-            defineField({
-              name: "retailer",
-              title: "Retailer",
-              type: "string",
-              options: {
-                list: [
-                  { title: "Amazon", value: "amazon" },
-                  { title: "Best Buy", value: "bestbuy" },
-                  { title: "B&H Photo", value: "bh" },
-                  { title: "Other", value: "other" },
-                ],
-              },
-              validation: (r) => r.required(),
-            }),
-            defineField({
-              name: "url",
-              title: "Affiliate URL",
-              type: "url",
-              validation: (r) => r.required(),
-            }),
-            defineField({
-              name: "label",
-              title: "Button label (optional)",
-              type: "string",
-            }),
-          ],
-          preview: {
-            select: { title: "retailer", subtitle: "url" },
-          },
-        },
-      ],
+      of: [affiliateLinkMember],
     }),
     defineField({
       name: "isSponsored",
       title: "Sponsored content",
       type: "boolean",
+      group: "flags",
       description: "When enabled, a “Sponsored” label appears on the article.",
       initialValue: false,
-    }),
-    defineField({
-      name: "body",
-      title: "Body",
-      type: "blockContent",
-    }),
-    defineField({
-      name: "keyTakeaways",
-      title: "Key takeaways",
-      type: "array",
-      of: [{ type: "string" }],
-      description: "3–5 short bullets shown in the sidebar summary.",
-      validation: (r) => r.max(6),
-    }),
-    defineField({
-      name: "aiSummary",
-      title: "AI summary",
-      type: "text",
-      rows: 4,
-      description: "1–2 paragraph summary shown in the AI panel. Can be auto-generated.",
     }),
     defineField({
       name: "isBreaking",
       title: "Breaking news",
       type: "boolean",
+      group: "flags",
       initialValue: false,
     }),
     defineField({
       name: "isFeature",
       title: "Featured on homepage",
       type: "boolean",
+      group: "flags",
       initialValue: false,
     }),
   ],

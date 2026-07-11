@@ -51,7 +51,8 @@ export const newsletter = defineType({
       name: "subscriberCount",
       title: "Subscriber count (display)",
       type: "number",
-      description: "Shown on newsletter cards. Update from your real provider periodically.",
+      description:
+        "Shown on newsletter cards. Update from your real provider periodically.",
       initialValue: 0,
     }),
   ],
