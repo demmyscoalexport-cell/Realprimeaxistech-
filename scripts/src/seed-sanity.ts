@@ -158,16 +158,17 @@ async function run() {
       cons: rv.cons,
       ratings: (rv.ratings ?? []).map((r) => ({
         _key: uid(),
-        _type: "object",
+        _type: "reviewRating",
         label: r.label,
         score: r.score,
       })),
       sections: (rv.sections ?? []).map((s) => ({
         _key: uid(),
-        _type: "object",
+        _type: "reviewSection",
         heading: s.heading,
         body: s.body,
       })),
+      isBestPick: rv.isBestPick ?? false,
     });
   }
 

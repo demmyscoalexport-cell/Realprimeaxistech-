@@ -30,10 +30,24 @@ export const newsletterSubscriber = defineType({
       initialValue: "site",
     }),
   ],
+  orderings: [
+    {
+      title: "Newest first",
+      name: "createdAtDesc",
+      by: [{ field: "createdAt", direction: "desc" }],
+    },
+  ],
   preview: {
     select: {
       title: "email",
       subtitle: "newsletterSlug",
+      createdAt: "createdAt",
+    },
+    prepare({ title, subtitle, createdAt }) {
+      return {
+        title: title || "Unknown subscriber",
+        subtitle: [subtitle, createdAt].filter(Boolean).join(" · "),
+      };
     },
   },
 });

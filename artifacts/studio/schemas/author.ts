@@ -54,6 +54,13 @@ export const author = defineType({
       type: "url",
     }),
   ],
+  orderings: [
+    {
+      title: "Name A–Z",
+      name: "nameAsc",
+      by: [{ field: "name", direction: "asc" }],
+    },
+  ],
   preview: {
     select: { title: "name", subtitle: "role", media: "avatar" },
   },

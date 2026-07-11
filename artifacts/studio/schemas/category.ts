@@ -31,9 +31,7 @@ export const category = defineType({
       type: "string",
       description: "Used for chips, dots, and section accents. Example: #00d2ff",
       validation: (r) =>
-        r
-          .required()
-          .regex(/^#[0-9A-Fa-f]{6}$/, { name: "hex color" }),
+        r.required().regex(/^#[0-9A-Fa-f]{6}$/, { name: "hex color" }),
     }),
     defineField({
       name: "order",
@@ -45,25 +43,26 @@ export const category = defineType({
       name: "subcategories",
       title: "Subcategories",
       type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            { name: "name", type: "string", title: "Name" },
-            {
-              name: "slug",
-              type: "string",
-              title: "Slug",
-              description: "URL-friendly id, e.g. 'llms'",
-            },
-            { name: "description", type: "string", title: "Short description" },
-          ],
-          preview: { select: { title: "name", subtitle: "slug" } },
-        },
-      ],
+      of: [{ type: "subcategory" }],
     }),
   ],
+  orderings: [
+    {
+      title: "Display order",
+      name: "orderAsc",
+      by: [{ field: "order", direction: "asc" }],
+    },
+  ],
   preview: {
-    select: { title: "name", subtitle: "description" },
+    select: { title: "name", subtitle: "description", order: "order" },
+    prepare({ title, subtitle, order }) {
+      return {
+        title: title || "Untitled category",
+        subtitle:
+          order != null
+            ? `#${order} — ${subtitle || ""}`
+            : subtitle || undefined,
+      };
+    },
   },
 });

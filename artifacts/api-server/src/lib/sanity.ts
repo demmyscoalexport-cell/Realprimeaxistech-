@@ -617,7 +617,8 @@ export async function listReviewSummaries(
   bestPicksOnly = false,
 ): Promise<ReviewSummary[]> {
   const cond = [`_type == "review"`, `defined(slug.current)`];
-  if (bestPicksOnly) cond.push(`score >= 8`);
+  // Prefer explicit isBestPick; fall back to score >= 8 for older docs.
+  if (bestPicksOnly) cond.push(`(isBestPick == true || (!defined(isBestPick) && score >= 8))`);
   const order = bestPicksOnly ? `score desc` : `publishedAt desc`;
   const groq = `*[${cond.join(" && ")}] | order(${order}) [0...${limit}] { ${REVIEW_SUMMARY_PROJ} }`;
   const rows = await getSanityClient().fetch<RawReviewSummary[]>(groq);
@@ -641,7 +642,7 @@ export async function getReviewBySlug(slug: string) {
         author?: SanityAuthor | null;
         pros?: string[];
         cons?: string[];
-        ratings?: { name: string; score: number }[];
+        ratings?: { label: string; score: number }[];
         sections?: { heading: string; body: string }[];
       })
     | null
@@ -662,7 +663,10 @@ export async function getReviewBySlug(slug: string) {
     },
     pros: r.pros ?? [],
     cons: r.cons ?? [],
-    ratings: r.ratings ?? [],
+    ratings: (r.ratings ?? []).map((rating) => ({
+      label: rating.label ?? "",
+      score: rating.score ?? 0,
+    })),
     sections: r.sections ?? [],
   };
 }

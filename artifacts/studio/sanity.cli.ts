@@ -8,15 +8,13 @@ export default defineCliConfig({
   project: {
     basePath: "/studio",
   },
-  vite: (config) => {
-    return {
-      ...config,
-      server: {
-        ...(config.server ?? {}),
-        host: "0.0.0.0",
-        allowedHosts: true,
-        hmr: { clientPort: 443, protocol: "wss" },
-      },
-    };
-  },
+  vite: (config) => ({
+    ...config,
+    server: {
+      ...(config.server ?? {}),
+      host: "0.0.0.0",
+      allowedHosts: true,
+      hmr: { clientPort: 443, protocol: "wss" },
+    },
+  }),
 });
