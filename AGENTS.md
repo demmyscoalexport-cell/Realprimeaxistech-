@@ -10,9 +10,18 @@ This is a **pnpm workspace monorepo** (Node ≥22, pnpm 10.33.0, TypeScript 5.9)
 | --- | --- | --- | --- |
 | API server (`@workspace/api-server`, Express 5) | `pnpm dev:api` | 5000 | `dev` rebuilds then starts; health check `GET /api/healthz`. Reads content from hosted Sanity. |
 | Frontend (`@workspace/primeaxis`, React + Vite) | `pnpm dev:site` | 5173 | Proxies `/api` → `http://localhost:5000`. This is the main user-facing product. |
-| Sanity Studio (`primeaxis-studio`) | `pnpm dev:studio` | 3333 | Optional; only to edit CMS content. |
+| Sanity Studio (`primeaxis-studio`) | `pnpm dev:studio` | 3333 | CMS admin + schema editor, served at `/studio/`. Only needed to edit CMS content. |
 
 Run `dev:api` and `dev:site` in separate terminals (or use `dev.ps1` on Windows).
+
+### Sanity schema / Studio
+
+The content schema lives in `artifacts/studio/schemas/` (7 document types: `article`, `review`, `video`, `author`, `category`, `newsletter`, `newsletterSubscriber`; plus object types like `blockContent`, `affiliateLink`, `subcategory`). The newsroom desk layout is in `artifacts/studio/structure/index.ts`. Project is hardcoded to `jyppkgsk` / `production` in `sanity.config.ts` and `sanity.cli.ts`.
+
+- Validate the schema without any auth: `cd artifacts/studio && npx sanity schema validate` (also `npx sanity schema extract`).
+- The API consumes these types via GROQ in `artifacts/api-server/src/lib/sanity.ts`; if you add/rename schema fields, update that file too.
+- Editing content in the Studio requires **logging into the Sanity project** (Google/GitHub/E-mail at `/studio/`); there is no local/anonymous mode. Read-only browsing of existing content works through the API without login.
+- Local HMR caveat: `sanity.cli.ts` hardcodes `hmr: { clientPort: 443, protocol: "wss" }` for the proxied Replit deploy, so opening `http://localhost:3333/studio/` directly shows a Vite "WebSocket closed without opened" error overlay. It's harmless (the schema still compiles and the app renders underneath); dismiss the overlay to use the Studio locally.
 
 ### Required startup step (non-obvious)
 
